@@ -7,9 +7,9 @@ import matplotlib.pyplot as plt
 
 def inverse_motion_model(pose_t_1, pose_t):
     ##STUDENT_CODE:  #TODO Compute rot1,trans and rot2 of the inverse motion model.
-    
+
     trans = np.sqrt(np.square(pose_t[0] - pose_t_1[0]) + np.square (pose_t[1]-pose_t_1[1]) )
-    rot1  = np.arctan( (pose_t[1]- pose_t_1[1] ) / (pose_t[0] - pose_t_1[0]) ) -  pose_t_1[2]
+    rot1  = np.arctan2( (pose_t[1]- pose_t_1[1] ) , (pose_t[0] - pose_t_1[0]) ) -  pose_t_1[2]
     rot2  = pose_t[2] - pose_t_1 [2] - rot1
 
     ##END_STUDENT_CODE:
