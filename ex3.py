@@ -7,10 +7,21 @@ import matplotlib.pyplot as plt
 
 def inverse_motion_model(pose_t_1, pose_t):
     ##STUDENT_CODE:  #TODO Compute rot1,trans and rot2 of the inverse motion model.
-
+    
+    # Calculate the translation of the robot.
     trans = np.sqrt(np.square(pose_t[0] - pose_t_1[0]) + np.square (pose_t[1]-pose_t_1[1]) )
+
+    # Calculate the first rotation angle of the robot. 
     rot1  = np.arctan2( (pose_t[1]- pose_t_1[1] ) , (pose_t[0] - pose_t_1[0]) ) -  pose_t_1[2]
+
+    # To make sure that we calculate the shortest path we need to normalize the results.
+    rot1 = (rot1 + np.pi) % (2 * np.pi) - np.pi
+
+    # Calculate the second rotation angle of the robot.
     rot2  = pose_t[2] - pose_t_1 [2] - rot1
+
+    # To make sure that we calculate the shortest path we need to normalize the results.
+    rot2 = (rot2 + np.pi) % (2 * np.pi) - np.pi
 
     ##END_STUDENT_CODE:
     return rot1, trans, rot2
