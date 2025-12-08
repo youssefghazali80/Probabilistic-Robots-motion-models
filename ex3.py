@@ -157,8 +157,14 @@ def evaluate_sample_odometry(alpha, pose_0, odom, ret=False):
 
         ##STUDENT_CODE #TODO: compute xt, yt, theta_t from odometry
 
-
-
+        # Get the translation, the first rotation, and the second rotation from the inverse model. 
+        rot1, trans, rot2 = inverse_motion_model(odom[odom_idx], odom [odom_idx + 1]) 
+        # Get the new x position
+        x_t = last_pose[0] + trans * np.cos(last_pose[2] + rot1)
+        # Get the new y position 
+        y_t = last_pose[1] + trans * np.sin(last_pose[2] + rot1)
+        # Get the new orientation of the robot
+        theta_t = last_pose[2] + rot1 + rot2
         ##END_STUDENT_CODE
         current_pose = [x_t, y_t, theta_t]
         gt_poses.append(current_pose)
@@ -180,7 +186,16 @@ def evaluate_sample_odometry(alpha, pose_0, odom, ret=False):
         # calculate the new samples
 
         ##STUDENT_CODE # TODO: update all samples and the current_pose
-
+        for i in range (num_samples):
+             samples [i] = sample_motion_model(samples[i] , np.array ([ odom[odom_idx] ,odom[odom_idx+1] ] ), alpha)
+        
+        
+        # Estimate the current pose by using the mean of all the samples  
+        estimated_x = np.mean(samples[:,0]) 
+        estimated_y = np.mean(samples[:,1])
+        estimated_theta =  np.arctan2 (np.sum(np.sin(samples[:, 2])), np.sum(np.cos(samples[:, 2])))
+        current_pose = [estimated_x ,estimated_y,estimated_theta] 
+            
 
 
         ##END_STUDENT_CODE
@@ -238,7 +253,7 @@ def get_sample(std):
 def sample_motion_model(pose_t_1, u_t, alpha):
     ##STUDENT_CODE #TODO Compute x_t, y_t and theta_t
     rot1, trans, rot2 = inverse_motion_model(u_t[0],u_t[1])
-    
+
     # Calculate the new input values including the noise sampling.
     Srot1  = rot1 +  get_sample(alpha[0] * np.abs(rot1)  + alpha[1] * trans )
     Strans = trans + get_sample(alpha[2] * trans + alpha[3] * (  np.abs(rot1) + np.abs(rot2)  ) )
@@ -248,7 +263,7 @@ def sample_motion_model(pose_t_1, u_t, alpha):
     x_t = pose_t_1[0] + Strans * np.cos(pose_t_1[2] + Srot1)
     y_t = pose_t_1[1] + Strans * np.sin(pose_t_1[2] + Srot1)
     theta_t = pose_t_1[2] + Srot1 + Srot2
-
+    theta_t = (theta_t + np.pi) % (2 * np.pi) - np.pi
 
     ##END_STUDENT_CODE
     return x_t, y_t, theta_t
