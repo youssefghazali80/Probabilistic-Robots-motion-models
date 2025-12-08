@@ -108,16 +108,32 @@ def plot_posterior_belief(x_t_1, u_t, alpha, ret=False, marginalise_p3=False, N_
         
 
         ##STUDENT_CODE #TODO #3.4 A) Compute gridmap
-
-
-
+        # loop on all the grid
+        for row in range (size):
+            for col in range(size):
+                # Convert from the image coordinate to real map coordinate
+                x = (col - origin [0]) * res
+                y = (origin[1] - row) * res
+                # Loop on all possible orientations at this position 
+                for i in range (N_theta): 
+                    theta = (-1 * np.pi) +  (i * dtheta)
+                    # Compute the pose to pass it to the motion_model
+                    x_t = [x,y,theta]
+                    gridmap[row ,col]  += motion_model(x_t, x_t_1, u_t, alpha, marginalise_p3)
         ##END_STUDENT_CODE 
 
-    
     else:
         marginalise_p3 = True
         ##STUDENT_CODE #TODO #3.4 B) Use Marginalised motion_model marginalise_p3=True and pass to motion_model!
-
+                # loop on all the grid
+        for row in range (size):
+            for col in range(size):
+                # Convert from the image coordinate to real map coordinate
+                x = (col - origin [0]) *res
+                y = (origin[1] - row) * res
+                # Compute the pose to pass it to the motion_model
+                x_t = [x,y,x_t_1[2]]
+                gridmap[row ,col]  = motion_model(x_t, x_t_1, u_t, alpha, marginalise_p3)
 
 
         ##END_STUDENT_CODE 
