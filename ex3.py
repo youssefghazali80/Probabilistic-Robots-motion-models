@@ -32,6 +32,8 @@ def probability_density(query_point, variance):
     variance = max(variance,0.00001) #Avoid division by 0!
 
     ##STUDENT_CODE:  #TODO Compute normal distribution
+
+
     # Compute the numerator of the Probability density at this point. 
     num = np.exp(-0.5 * ( (query_point**2) / variance))
 
@@ -49,7 +51,41 @@ def motion_model(x_t, x_t_1, u_t, alpha, marginalise_p3=False):
 
     
     ##STUDENT_CODE:  #TODO Compute p1, p2 and p3!
+    
+    # Get the translation, the first and the final rotation from the hypothesized final pose 
+    hyp_rot1, hyp_trans, hyp_rot2 = inverse_motion_model(x_t_1, x_t)
 
+    # Get the translation, the first  and the final rotation from the odeometry readings.
+    odom_rot1 , odom_trans , odom_rot2 = inverse_motion_model(u_t[0] ,u_t[1])
+
+
+    # Calculate the query point of p1
+    p1_query_point = odom_rot1 - hyp_rot1 
+    # normalize the query point to make sure the difference angle is the shortest path to avoid getting false
+    # probability values
+    p1_query_point = (p1_query_point + np.pi) % (2 * np.pi) - np.pi
+    # Calculate the standard deviation of p1
+    p1_std = alpha[0] * np.abs(odom_rot1)  +  alpha[1] * odom_trans
+    # Calculate P1 using probability density function.
+    p1 = probability_density(p1_query_point , p1_std **2)
+
+    # Calculate the query point of p2
+    p2_query_point = odom_trans - hyp_trans 
+    # Calculate the standard deviation of p2
+    p2_std = ( alpha[3] * ( np.abs(odom_rot1) + np.abs (odom_rot2) ) )  +  (alpha[2]* odom_trans)
+    # Calculate P2 using probability density function.
+    p2 = probability_density(p2_query_point , p2_std **2)
+
+
+    # Calculate the query point of p3
+    p3_query_point = odom_rot2 - hyp_rot2
+    # Normalize the query point to make sure the difference angle is the shortest path 
+    # to avoid getting false probability density value.
+    p3_query_point = (p3_query_point + np.pi) % (2 * np.pi) - np.pi 
+    # Calculate the standard deviation of p3
+    p3_std = alpha[0] * np.abs(odom_rot2)  +  alpha[1] * odom_trans
+    # Calculate p3 using probability density function.
+    p3 = probability_density(p3_query_point , p3_std **2)
 
 
     ##END_STUDENT_CODE 
