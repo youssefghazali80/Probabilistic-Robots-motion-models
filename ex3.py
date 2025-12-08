@@ -26,13 +26,20 @@ def inverse_motion_model(pose_t_1, pose_t):
     ##END_STUDENT_CODE:
     return rot1, trans, rot2
 
-
-def probability_density(mean, variance):
+# I edited the name of first parameter from mean to query point  as
+# It confused me as we compute the pdf of the zere centerd normal distribution.
+def probability_density(query_point, variance):
     variance = max(variance,0.00001) #Avoid division by 0!
 
     ##STUDENT_CODE:  #TODO Compute normal distribution
+    # Compute the numerator of the Probability density at this point. 
+    num = np.exp(-0.5 * ( (query_point**2) / variance))
 
+    # Compute the denomenator of the Probability density at this point.
+    den  = np.sqrt(2* np.pi * variance )
 
+    # Compute the numerator of the 
+    density = num / den
 
     ##END_STUDENT_CODE
     return density
