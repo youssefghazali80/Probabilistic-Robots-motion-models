@@ -237,7 +237,17 @@ def get_sample(std):
 
 def sample_motion_model(pose_t_1, u_t, alpha):
     ##STUDENT_CODE #TODO Compute x_t, y_t and theta_t
+    rot1, trans, rot2 = inverse_motion_model(u_t[0],u_t[1])
+    
+    # Calculate the new input values including the noise sampling.
+    Srot1  = rot1 +  get_sample(alpha[0] * np.abs(rot1)  + alpha[1] * trans )
+    Strans = trans + get_sample(alpha[2] * trans + alpha[3] * (  np.abs(rot1) + np.abs(rot2)  ) )
+    Srot2  = rot2 +  get_sample(alpha [0] * np.abs(rot2) + alpha[1] * trans)
 
+    # Calculate the new pose of the robot based on the new inputs 
+    x_t = pose_t_1[0] + Strans * np.cos(pose_t_1[2] + Srot1)
+    y_t = pose_t_1[1] + Strans * np.sin(pose_t_1[2] + Srot1)
+    theta_t = pose_t_1[2] + Srot1 + Srot2
 
 
     ##END_STUDENT_CODE
