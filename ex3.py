@@ -1,4 +1,4 @@
-#!/usr/bin/env py_thon3
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
 import numpy as np
@@ -12,7 +12,7 @@ def inverse_motion_model(pose_t_1, pose_t):
     trans = np.sqrt(np.square(pose_t[0] - pose_t_1[0]) + np.square (pose_t[1]-pose_t_1[1]) )
 
     # Calculate the first rotation angle of the robot. 
-    rot1  = np.arctan2( (pose_t[1]- pose_t_1[1] ) , (pose_t[0] - pose_t_1[0]) ) -  pose_t_1[2]
+    rot1 = 0.0 if trans == 0.0 else np.arctan2(pose_t[1] - pose_t_1[1], pose_t[0] - pose_t_1[0]) - pose_t_1[2]
 
     # To make sure that we calculate the shortest path we need to normalize the results.
     rot1 = (rot1 + np.pi) % (2 * np.pi) - np.pi
@@ -181,6 +181,7 @@ def evaluate_sample_odometry(alpha, pose_0, odom, ret=False):
     samples = np.zeros((num_samples, 3))
     samples[:, 0] = pose_0[0]
     samples[:, 1] = pose_0[1]
+    samples[:, 2] = pose_0[2]
 
     for odom_idx in range(len(odom) - 1):
         # calculate the new samples
@@ -232,6 +233,7 @@ def plot_sample_motion_model(pose_t_1, u_t, alpha):
     samples = np.zeros((num_samples, 3))
     samples[:, 0] = pose_t_1[0]
     samples[:, 1] = pose_t_1[1]
+    samples[:, 2] = pose_t_1[2]
 
     for i in range(num_samples):
         samples[i] = sample_motion_model(samples[i], u_t, alpha)
